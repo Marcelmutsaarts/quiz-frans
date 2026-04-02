@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz 'Par le feu' - B1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #f3f4f6; font-family: sans-serif; }
+        .card { background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); padding: 2rem; max-width: 800px; margin: 2rem auto; }
+        .option-btn { display: block; width: 100%; text-align: left; padding: 1rem; margin-bottom: 0.5rem; border: 2px solid #e5e7eb; border-radius: 8px; transition: all 0.2s; }
+        .option-btn:hover { background-color: #f9fafb; border-color: #3b82f6; }
+        .correct { background-color: #d1fae5 !important; border-color: #10b981 !important; }
+        .incorrect { background-color: #fee2e2 !important; border-color: #ef4444 !important; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container mx-auto px-4">
+    <div id="quiz-container" class="card">
+        <h1 class="text-2xl font-bold mb-4 text-center text-blue-800">Quiz: 'Par le feu' (Tahar Ben Jelloun)</h1>
+        <div id="progress" class="text-sm text-gray-500 mb-6">Question 1 sur 10</div>
+        
+        <div id="question-box">
+            <p id="question-text" class="text-lg font-semibold mb-6"></p>
+            <div id="options-container"></div>
+            <div id="feedback" class="mt-6 p-4 rounded-lg hidden"></div>
+            <button id="next-btn" class="mt-6 bg-blue-600 text-white px-6 py-2 rounded-lg font-bold hidden w-full md:w-auto">Question suivante</button>
+        </div>
+    </div>
+
+    <div id="result-container" class="card hidden text-center">
+        <h2 class="text-3xl font-bold mb-4">Quiz terminé !</h2>
+        <p id="score-text" class="text-xl mb-6"></p>
+        <button onclick="location.reload()" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold">Recommencer</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        {
+            question: "Qui est Mohamed, le personnage principal de la nouvelle ?",
+            options: [
+                { text: "Un jeune diplômé au chômage qui vend des fruits pour survivre.", correct: true, rationale: "Mohamed représente la figure du 'diplômé chômeur'." },
+                { text: "Un riche commerçant qui refuse de payer ses impôts.", correct: false, rationale: "Il is juist erg arm." },
+                { text: "Un policier corrompu qui travaille pour le gouvernement.", correct: false, rationale: "Hij is het slachtoffer van corruptie, niet de dader." },
+                { text: "Un étudiant qui prépare son doctorat à l'étranger.", correct: false, rationale: "Hij is gestopt met zijn studie wegens gebrek aan kansen." }
+            ]
+        },
+        {
+            question: "Pourquoi Mohamed décide-t-il de brûler ses diplômes au début du livre ?",
+            options: [
+                { text: "Parce qu'ils ne lui servent à rien pour trouver un travail décent.", correct: true, rationale: "C'est un acte de désespoir." },
+                { text: "Parce qu'il a réussi tous ses examens avec mention.", correct: false, rationale: "Dat zou geen reden zijn om ze te verbranden." },
+                { text: "Parce qu'il veut oublier son passé.", correct: false, rationale: "Het is een protestactie." },
+                { text: "Parce qu'il a perdu tout espoir de faire de la politique.", correct: false, rationale: "Zijn probleem is economisch, niet politiek." }
+            ]
+        },
+        {
+            question: "Quel est le métier que Mohamed exerce pour aider sa famille ?",
+            options: [
+                { text: "Marchand ambulant de fruits et légumes.", correct: true, rationale: "Il utilise une charrette pour vendre ses produits." },
+                { text: "Secrétaire dans un bureau administratif.", correct: false, rationale: "Hij kon deze baan niet krijgen." },
+                { text: "Chauffeur de taxi.", correct: false, rationale: "Hij heeft geen auto." },
+                { text: "Enseignant.", correct: false, rationale: "Hoewel hij hoogopgeleid is, mag hij niet lesgeven." }
+            ]
+        },
+        {
+            question: "Quel événement déclenche le désespoir profond de Mohamed lors de sa rencontre avec la police ?",
+            options: [
+                { text: "La policière l'insulte et le gifle violemment en public.", correct: true, rationale: "L'humiliation publique est insupportable pour lui." },
+                { text: "Le policier lui demande une amende.", correct: false, rationale: "Dat gebeurt vaker, de klap was de druppel." },
+                { text: "On lui offre une licence.", correct: false, rationale: "Integendeel, men weigert hem te helpen." },
+                { text: "Il reçoit une lettre d'embauche.", correct: false, rationale: "Er is geen sprake van goed nieuws." }
+            ]
+        },
+        {
+            question: "Qui est Zineb dans le récit ?",
+            options: [
+                { text: "La fiancée de Mohamed qui travaille comme secrétaire.", correct: true, rationale: "Zineb représente l'amour et l'espoir." },
+                { text: "Sa mère malade.", correct: false, rationale: "Zijn moeder is een ander personage." },
+                { text: "Une policière.", correct: false, rationale: "Zineb is zijn enige steun buiten zijn familie." },
+                { text: "Sa petite sœur.", correct: false, rationale: "Mohamed heeft een zusje, maar dat is Zineb niet." }
+            ]
+        },
+        {
+            question: "Pourquoi Mohamed tente-t-il de voir le gouverneur ?",
+            options: [
+                { text: "Pour récupérer sa balance et sa charrette confisquées.", correct: true, rationale: "Sans ses outils, il ne peut plus travailler." },
+                { text: "Pour demander une bourse d'études.", correct: false, rationale: "Hij wil gewoon zijn werk terug." },
+                { text: "Pour l'inviter à un mariage.", correct: false, rationale: "Zijn situatie is tragisch, niet feestelijk." },
+                { text: "Pour devenir informateur.", correct: false, rationale: "Mohamed is een man van eer." }
+            ]
+        },
+        {
+            question: "Quel est le thème principal de cette nouvelle ?",
+            options: [
+                { text: "La lutte pour la dignité face à l'injustice.", correct: true, rationale: "C'est le cœur du récit." },
+                { text: "La vie à la campagne.", correct: false, rationale: "Het speelt zich af in de stad." },
+                { text: "L'histoire de l'art.", correct: false, rationale: "Het is een sociaal-politiek drama." },
+                { text: "Les bienfaits de l'école.", correct: false, rationale: "Het bekritiseert juist het falen van het systeem." }
+            ]
+        },
+        {
+            question: "Que symbolise la charrette de Mohamed ?",
+            options: [
+                { text: "Son gagne-pain et sa survie.", correct: true, rationale: "C'est son seul moyen d'exister socialement." },
+                { text: "Un objet de luxe.", correct: false, rationale: "Het is een armoedig ding." },
+                { text: "Une invention moderne.", correct: false, rationale: "Het is een heel simpel houten karretje." },
+                { text: "Un cadeau de Zineb.", correct: false, rationale: "Hij erfde het van zijn vader." }
+            ]
+        },
+        {
+            question: "Quel acte tragique Mohamed accomplit-il à la fin ?",
+            options: [
+                { text: "Il s'immole par le feu.", correct: true, rationale: "Un geste de protestation ultime." },
+                { text: "Il part en Europe.", correct: false, rationale: "Hij kiest voor een offer op eigen bodem." },
+                { text: "Il devient un criminel.", correct: false, rationale: "Hij blijft trouw aan zijn principes, maar is wanhopig." },
+                { text: "Il accepte un travail à la mairie.", correct: false, rationale: "Het systeem weigert hem tot het einde." }
+            ]
+        },
+        {
+            question: "De quel événement réel s'inspire ce livre ?",
+            options: [
+                { text: "L'immolation de Mohamed Bouazizi en Tunisie.", correct: true, rationale: "Cet événement a lancé le Printemps arabe." },
+                { text: "La chute du Mur de Berlin.", correct: false, rationale: "Dit gaat over de Arabische wereld." },
+                { text: "Une grève au Maroc.", correct: false, rationale: "Het gaat specifiek over de Tunesische context van 2010." },
+                { text: "L'indépendance de l'Algérie.", correct: false, rationale: "De context is veel recenter (2010/2011)." }
+            ]
+        }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const feedback = document.getElementById('feedback');
+    const nextBtn = document.getElementById('next-btn');
+    const progress = document.getElementById('progress');
+    const quizContainer = document.getElementById('quiz-container');
+    const resultContainer = document.getElementById('result-container');
+    const scoreText = document.getElementById('score-text');
+
+    function loadQuestion() {
+        const q = quizData[currentQuestion];
+        questionText.innerText = q.question;
+        progress.innerText = `Question ${currentQuestion + 1} sur ${quizData.length}`;
+        optionsContainer.innerHTML = '';
+        feedback.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+
+        q.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt.text;
+            btn.onclick = () => selectOption(opt, btn);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function selectOption(opt, btn) {
+        const buttons = optionsContainer.querySelectorAll('button');
+        buttons.forEach(b => b.disabled = true);
+
+        if (opt.correct) {
+            btn.classList.add('correct');
+            score++;
+            feedback.innerHTML = `<p class="text-green-700 font-bold">Bravo !</p><p class="text-sm text-green-600">${opt.rationale}</p>`;
+        } else {
+            btn.classList.add('incorrect');
+            feedback.innerHTML = `<p class="text-red-700 font-bold">Dommage...</p><p class="text-sm text-red-600">${opt.rationale}</p>`;
+        }
+
+        feedback.classList.remove('hidden');
+        nextBtn.classList.remove('hidden');
+    }
+
+    nextBtn.onclick = () => {
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    };
+
+    function showResult() {
+        quizContainer.classList.add('hidden');
+        resultContainer.classList.remove('hidden');
+        scoreText.innerText = `Ton score : ${score} / ${quizData.length}`;
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
